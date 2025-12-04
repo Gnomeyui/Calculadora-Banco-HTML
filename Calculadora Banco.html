@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Banco Simples</title>
+    <style>
+        /* Reset básico e Fonte Limpa */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            /* Cinza muito claro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        .caixa-banco {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            /* Sombra muito suave */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #2d3436;
+            letter-spacing: -0.5px;
+        }
+
+        .saldo-box {
+            margin-bottom: 30px;
+        }
+
+        .rotulo-saldo {
+            font-size: 14px;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .valor-saldo {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2d3436;
+            letter-spacing: -1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            border: 1px solid #dfe6e9;
+            /* Borda sutil */
+            background-color: #fafafa;
+            border-radius: 8px;
+            text-align: center;
+            transition: 0.3s;
+            color: #2d3436;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0984e3;
+            background-color: #fff;
+        }
+
+        .container-botoes {
+            display: flex;
+            gap: 10px;
+            /* Espaço entre botões */
+        }
+
+        button {
+            flex: 1;
+            /* Botões dividem o espaço igualmente */
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Cores mais pastéis/suaves */
+        .btn-depositar {
+            background-color: #00b894;
+            /* Verde Menta */
+            color: white;
+        }
+
+        .btn-sacar {
+            background-color: #ff7675;
+            /* Vermelho Salmão */
+            color: white;
+        }
+
+        .btn-depositar:hover,
+        .btn-sacar:hover {
+            opacity: 0.9;
+        }
+
+        .mensagem {
+            margin-top: 25px;
+            font-size: 14px;
+            min-height: 20px;
+            color: #b2bec3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="caixa-banco">
+        <h1>Banco Livre</h1>
+
+        <div class="saldo-box">
+            <div class="rotulo-saldo">Saldo Disponível</div>
+            <div class="valor-saldo" id="mostraSaldo">R$ 0,00</div>
+        </div>
+
+        <input type="number" id="entradaValor" placeholder="R$ 0,00">
+
+        <div class="container-botoes">
+            <button class="btn-depositar" onclick="depositar()">Depositar</button>
+            <button class="btn-sacar" onclick="sacar()">Sacar</button>
+        </div>
+
+        <div class="mensagem" id="msgUsuario"></div>
+    </div>
+
+    <script>
+        let saldo = 0;
+
+        function atualizarTela() {
+            let elementoSaldo = document.getElementById("mostraSaldo");
+            elementoSaldo.innerText = saldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            // Lógica de cor minimalista (Preto padrão, Vermelho se negativo)
+            if (saldo < 0) {
+                elementoSaldo.style.color = "#d63031";
+            } else {
+                elementoSaldo.style.color = "#2d3436";
+            }
+        }
+
+        function depositar() {
+            let campoInput = document.getElementById("entradaValor");
+            let valor = parseFloat(campoInput.value);
+
+            if (isNaN(valor) || valor <= 0) {
+                mostrarMsg("Digite um valor válido", true);
+                return;
+            }
+
+            let taxa = valor * 0.05;
+            let valorFinal = valor - taxa;
+
+            saldo += valorFinal;
+
+            mostrarMsg(`Depósito: + R$ ${valorFinal.toFixed(2)} (Taxa 5%)`, false);
+            atualizarTela();
+            campoInput.value = "";
+            campoInput.focus();
+        }
+
+        function sacar() {
+            let campoInput = document.getElementById("entradaValor");
+            let valor = parseFloat(campoInput.value);
+
+            if (isNaN(valor) || valor <= 0) {
+                mostrarMsg("Digite um valor válido", true);
+                return;
+            }
+
+            let taxa = valor * 0.10;
+            let totalDescontar = valor + taxa;
+
+            saldo -= totalDescontar;
+
+            mostrarMsg(`Saque: - R$ ${totalDescontar.toFixed(2)} (Taxa 10%)`, true);
+            atualizarTela();
+            campoInput.value = "";
+            campoInput.focus();
+        }
+
+        // Função auxiliar para limpar código
+        function mostrarMsg(texto, isErro) {
+            let msg = document.getElementById("msgUsuario");
+            msg.innerText = texto;
+            msg.style.color = isErro ? "#d63031" : "#00b894";
+        }
+    </script>
+
+</body>
+
+</html>
